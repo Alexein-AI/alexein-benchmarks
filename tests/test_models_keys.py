@@ -9,8 +9,8 @@ import pytest
 from alexein_bench import keys
 from alexein_bench.models import Bill, ModelError, Models, provider_of
 
-KEY_TYPED = "tm_" + "t" * 43
-KEY_FILE = "tm_" + "f" * 43
+KEY_TYPED = "tm_" + "t" * 42 + "T"
+KEY_FILE = "ax_" + "f" * 42 + "F"
 
 
 def test_provider_follows_the_key() -> None:
@@ -124,6 +124,22 @@ def test_a_key_pasted_three_times_is_one_key() -> None:
     assert keys.alexein_key(KEY * 3) == KEY
     assert keys.alexein_key(f"  {KEY}\n") == KEY
     assert keys.alexein_key("tm_short") is None
+
+
+def test_a_key_is_either_prefix_and_43_more_and_a_name_is_not() -> None:
+    for key in (
+        "ax_8o8FLLeZz8h4gp4qJ0ByijxWsa8RdFAXdrXgUCGGgdM",
+        "tm_LRMhKv2thx4Ff94-_U2xYS9BqIgcEsYO9shqmavsU98",
+    ):
+        assert keys.alexein_key(key) == key
+    for name in (
+        "ax_row_dendrogram",
+        "ax_histogram_of_the_residuals_by_group_and_age",
+        "ax_cv_cxx_compile_cxx11__std_gnupp11_with_extended_flags",
+        "ax_8o8FLLeZz8h4gp4qJ0ByijxWsa8RdFAXdrXgUCGGgdMx",
+        "xx_8o8FLLeZz8h4gp4qJ0ByijxWsa8RdFAXdrXgUCGGgdM",
+    ):
+        assert keys.alexein_key(name) is None, name
     assert keys.once("sk-or-v1-xyzsk-or-v1-xyz") == "sk-or-v1-xyz"
     assert keys.once("sk-abc") == "sk-abc"
 

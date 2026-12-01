@@ -181,7 +181,7 @@ alexein-bench run beam --variant 1m         # the mean score and the pass rate, 
 
 You need [uv](https://docs.astral.sh/uv/) and two keys:
 
-- **An Alexein key that reads and writes** (`tm_...`) from
+- **An Alexein key that reads and writes** (`ax_...`, or `tm_...` for an older key) from
   [app.alexein.ai/console](https://app.alexein.ai/console). Give the benchmark a project of its
   own: a run creates app users there and erases them when it finishes.
 - **A model key** for the models that answer and grade: OpenAI (`sk-...`) or OpenRouter

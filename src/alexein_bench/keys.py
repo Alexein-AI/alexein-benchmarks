@@ -18,8 +18,9 @@ OPENAI = "OPENAI_API_KEY"
 OPENROUTER = "OPENROUTER_API_KEY"
 
 
-# An Alexein API key: tm_ and 43 more.
-_ALEXEIN_KEY = re.compile(r"tm_[A-Za-z0-9_-]{43}")
+# An Alexein API key, as every one is made: ax_ (tm_ for an older one), then 43 letters, digits,
+# - or _, at least one a capital or a digit.
+_ALEXEIN_KEY = re.compile(r"(?:ax|tm)_(?=[A-Za-z0-9_-]{0,42}[A-Z0-9])[A-Za-z0-9_-]{43}")
 _TRIES = 3
 
 
@@ -83,7 +84,7 @@ def _ask_alexein() -> str:
         key = alexein_key(_ask(ALEXEIN))
         if key:
             return key
-        print("That is not an Alexein key: one is tm_ and 43 letters, digits, - or _.")
+        print("That is not an Alexein key: one is ax_ (or tm_) and 43 letters, digits, - or _.")
     raise SystemExit("No Alexein key given.")
 
 
@@ -97,11 +98,13 @@ def load() -> tuple[str, str]:
     if given is not None:
         cleaned = alexein_key(given)
         if cleaned is None and os.environ.get(ALEXEIN):
-            raise SystemExit(f"{ALEXEIN} in your environment is not an Alexein key (tm_...).")
+            raise SystemExit(
+                f"{ALEXEIN} in your environment is not an Alexein key (ax_... or tm_...)."
+            )
         changed = cleaned != given
         found[ALEXEIN] = cleaned or ""
     if not found.get(ALEXEIN):
-        print("An Alexein key that reads and writes (tm_...), from app.alexein.ai/console.")
+        print("An Alexein key that reads and writes (ax_...), from app.alexein.ai/console.")
         print("Give the benchmark a project of its own: it makes and erases app users there.")
         found[ALEXEIN] = _ask_alexein()
         changed = True
