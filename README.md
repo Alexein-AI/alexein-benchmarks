@@ -45,7 +45,7 @@ reads Alexein:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/same-model-dark.svg">
-  <img src="assets/same-model-light.svg" alt="GPT-4.1-mini reading the whole history, then reading Alexein. MemoryAgentBench, facts that keep changing: 36.0 to 94.0. RHELM, a year of chats, emails and documents: 33.9 to 48.5. LoCoMo: 80.6 to 94.6. MemoryAgentBench, a whole detective novel: 56.3 to 66.2. MemoryAgentBench, one fact in a long history: 83.0 to 92.0.">
+  <img src="assets/same-model-light.svg" alt="GPT-4.1-mini reading the whole history, then reading Alexein. MemoryAgentBench, facts that keep changing: 36.0 to 94.0. RHELM, a year of chats, emails and documents: 33.9 to 49.3. LoCoMo: 80.6 to 94.2. MemoryAgentBench, a whole detective novel: 56.3 to 66.2. MemoryAgentBench, one fact in a long history: 83.0 to 92.0.">
 </picture>
 
 ## Results
@@ -58,12 +58,12 @@ them, each linked under its chart.
 <!-- results:start -->
 | Benchmark | Alexein | Questions | Answers / grades | Run it |
 |---|---:|---:|---|---|
-| [RHELM](https://github.com/microsoft/RHELM)<br>Chats, emails and documents | **48.5** | 1,305 | gpt-4.1-mini / gpt-4.1-mini | [Command](#rhelm) |
-| [RHELM](https://github.com/microsoft/RHELM)<br>Chats only | **35.6** | 1,305 | gpt-4.1-mini / gpt-4.1-mini | [Command](#rhelm) |
+| [RHELM](https://github.com/microsoft/RHELM)<br>Chats, emails and documents | **49.3** | 1,305 | gpt-4.1-mini / gpt-4.1-mini | [Command](#rhelm) |
+| [RHELM](https://github.com/microsoft/RHELM)<br>Chats only | **35.5** | 1,305 | gpt-4.1-mini / gpt-4.1-mini | [Command](#rhelm) |
 | [MemoryAgentBench](https://arxiv.org/abs/2507.05257)<br>Fact consolidation (single-hop) | **94.0** | 100 | gpt-4.1-mini / no model (exact match) | [Command](#memoryagentbench) |
 | [MemoryAgentBench](https://arxiv.org/abs/2507.05257)<br>RULER-QA1, accurate retrieval | **92.0** | 100 | gpt-4.1-mini / no model (exact match) | [Command](#memoryagentbench) |
 | [MemoryAgentBench](https://arxiv.org/abs/2507.05257)<br>DetectiveQA, all 10 books | **66.2** | 71 | gpt-4.1-mini / no model (exact match) | [Command](#memoryagentbench) |
-| [LoCoMo](https://github.com/snap-research/locomo)<br>All questions, categories 1-4 | **94.6** | 1,540 | gpt-4.1-mini / gpt-4o-mini, majority of three | [Command](#locomo) |
+| [LoCoMo](https://github.com/snap-research/locomo)<br>All questions, categories 1-4 | **94.2** | 1,540 | gpt-4.1-mini / gpt-4o-mini, majority of three | [Command](#locomo) |
 | [LoCoMo-Plus](https://arxiv.org/abs/2602.10715)<br>All questions | **55.4** | 401 | gpt-4.1-mini / the paper's judge | [Command](#locomo-plus) |
 | [LongMemEval-S](https://github.com/xiaowu0162/LongMemEval)<br>All questions | **91.6** | 500 | gemini-3.6-flash / gpt-4o-mini | [Command](#longmemeval-s) |
 | [BEAM, 1M-token split](https://arxiv.org/abs/2510.27246)<br>Mean score | **63.49** | 700 | gpt-5 / gpt-5 | [Command](#beam) |
@@ -85,7 +85,7 @@ reading the whole history or plain retrieval, as a pale bar.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/rhelm-dark.svg">
-  <img src="assets/rhelm-light.svg" alt="RHELM, 1,305 questions. Chats, emails and documents: GPT-5.5 with a 1M-token context 73.3, Claude Opus 4.6 with a 1M-token context 69.1, Alexein 48.5, Qwen3.5-397B-A17B 44.3, Claude Opus 4.5 retrieval 38.1, GPT-4.1-mini with a 1M-token context 33.9, memU 33.6, Mem0 28.9. Chats only: GPT-5.5 57.0, Claude Opus 4.6 49.7, Claude Opus 4.5 retrieval 36.2, Alexein 35.6, Qwen3.5-397B-A17B 34.6, memU 23.1, Mem0 21.1, MemGPT 13.9.">
+  <img src="assets/rhelm-light.svg" alt="RHELM, 1,305 questions. Chats, emails and documents: GPT-5.5 with a 1M-token context 73.3, Claude Opus 4.6 with a 1M-token context 69.1, Alexein 49.3, Qwen3.5-397B-A17B 44.3, Claude Opus 4.5 retrieval 38.1, GPT-4.1-mini with a 1M-token context 33.9, memU 33.6, Mem0 28.9. Chats only: GPT-5.5 57.0, Claude Opus 4.6 49.7, Claude Opus 4.5 retrieval 36.2, Alexein 35.5, Qwen3.5-397B-A17B 34.6, memU 23.1, Mem0 21.1, MemGPT 13.9.">
 </picture>
 
 Sources: [RHELM leaderboard](https://github.com/microsoft/RHELM) ·
@@ -117,7 +117,7 @@ alexein-bench run mab --variant detective   # DetectiveQA, all 10 books
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/locomo-dark.svg">
-  <img src="assets/locomo-light.svg" alt="LoCoMo, 1,540 questions, every row answering with GPT-4.1-mini. Alexein 94.6, MindMemOS 94.03, Mnemis 93.9, EverOS 93.05, EMem-G 85.3, Zep 85.2, MemOS 80.8, the whole conversation with no memory 80.6, Nemori 79.5, RAG 73.8, LangMem 73.4, memU 66.7, Mem0 66.3, PREMem 65.8.">
+  <img src="assets/locomo-light.svg" alt="LoCoMo, 1,540 questions, every row answering with GPT-4.1-mini. Alexein 94.2, MindMemOS 94.03, Mnemis 93.9, EverOS 93.05, EMem-G 85.3, Zep 85.2, MemOS 80.8, the whole conversation with no memory 80.6, Nemori 79.5, RAG 73.8, LangMem 73.4, memU 66.7, Mem0 66.3, PREMem 65.8.">
 </picture>
 
 Sources: [Mnemis, arXiv 2602.15313](https://arxiv.org/abs/2602.15313) ·
