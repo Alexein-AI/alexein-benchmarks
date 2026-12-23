@@ -53,7 +53,7 @@ def test_run_prints_the_published_number_beside_its_own(
     assert code == 0
     printed = capsys.readouterr().out
     assert "1 app users" in printed
-    assert "48.5" in printed
+    assert "49.3" in printed
     (summary_path,) = out.glob("rhelm/with/*/summary.json")
     summary = json.loads(summary_path.read_text())
     assert summary["answered"] == 2
@@ -73,5 +73,5 @@ def test_run_off_a_terminal_without_yes_spends_nothing(
 def test_list_shows_every_published_number(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["list"]) == 0
     printed = capsys.readouterr().out
-    for shown in ("48.5", "35.6", "94.0", "92.0", "66.2", "94.6", "55.4", "91.6", "63.49"):
+    for shown in ("49.3", "35.5", "94.0", "92.0", "66.2", "94.2", "55.4", "91.6", "63.49"):
         assert shown in printed
