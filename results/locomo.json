@@ -7,7 +7,7 @@
       "key": "all",
       "variant": "all",
       "label": "All questions, categories 1-4",
-      "shown": "94.6",
+      "shown": "94.2",
       "metric": "LLM judge",
       "questions": "1,540",
       "reader": "gpt-4.1-mini",
