@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from importlib.metadata import version
 from pathlib import Path
 from typing import Any, cast
 
@@ -467,11 +466,6 @@ def test_every_search_asks_for_each_memory_checked(
     assert asked == [False, False]
 
 
-# A client before Alexein-AI/sdk#59 leaves `fast=False` out of the request.
-_DROPS_FALSE = tuple(int(n) for n in version("alexein").split(".")[:3]) < (0, 3, 12)
-
-
-@pytest.mark.xfail(_DROPS_FALSE, reason="the locked client drops fast=False", strict=True)
 def test_every_search_sends_fast_false(tmp_path: Path) -> None:
     fake = FakeAlexein()
     run(tmp_path, fake, [two_questions()])
