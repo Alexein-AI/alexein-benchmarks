@@ -8,14 +8,14 @@ resolution-markers = [
 
 [[package]]
 name = "alexein"
-version = "0.3.0"
+version = "0.3.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c7/53/2491c2c1d053847b7fa6856bbc96adf7427e83b670d2cafb45205df840da/alexein-0.3.0.tar.gz", hash = "sha256:9276c93a2a74f4df438e8159d51874543c890450b1b1f164ab754e6ee6297db7", size = 36596, upload-time = "2026-11-04T12:12:01.995Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/74/33/4ebed72ad64bed6e1ad969b4b2da7495478cc0a6d5d97888ae3a4041bf5f/alexein-0.3.12.tar.gz", hash = "sha256:77aca902946d52e242f8d5c75a708e3c599889946ecc447a7c8b403c5714bd87", size = 89840, upload-time = "2026-12-26T10:46:32.995Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d2/8f/cb5b0986d1636a30f7b3f0c59feb8a1e8b1f32b4667a26af0ce984f7b1b6/alexein-0.3.0-py3-none-any.whl", hash = "sha256:aa466136108dca25766a9853e974b4e39943cbd0414b767da06e0e3d2d3dda3b", size = 45791, upload-time = "2026-11-04T12:12:00.767Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/5d/56feb2acea93cf0d845bfcbbdb83afce0f7b5cf89355ab89ee4e364f6725/alexein-0.3.12-py3-none-any.whl", hash = "sha256:da9add04b7dfb29e6770f466af79dab8e13aaad87f2fb7cc08468e5a5bd6f5eb", size = 101763, upload-time = "2026-12-26T10:46:31.589Z" },
 ]
 
 [[package]]
@@ -37,7 +37,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "alexein", specifier = ">=0.3,<0.4" },
+    { name = "alexein", specifier = ">=0.3.12,<0.4" },
     { name = "httpx", specifier = ">=0.27,<1" },
     { name = "pyarrow", specifier = ">=15" },
 ]

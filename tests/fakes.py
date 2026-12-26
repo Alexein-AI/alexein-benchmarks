@@ -25,6 +25,8 @@ class FakeAlexein:
         self.searches: list[tuple[str, str, list[str]]] = []
         # Each search's `before`, by its query: the day memory was asked as of.
         self.befores: dict[str, str | None] = {}
+        # Each search's `fast`, by its query: None when the request left it out.
+        self.fasts: dict[str, bool | None] = {}
         self.slow = slow
         # Whether it has `/v2/memory/settle`; once told, a user's items are processed at once.
         self.settles = settles
@@ -62,6 +64,7 @@ class FakeAlexein:
             held = sorted(self.items[user], key=lambda i: i["at"])
             self.searches.append((user, body["query"], [i["id"] for i in held]))
             self.befores[body["query"]] = body.get("before")
+            self.fasts[body["query"]] = body.get("fast")
             memories = [
                 {"type": "excerpt", "ref": f"r{n}", "text": i["text"], "date": i["at"]}
                 for n, i in enumerate(held)

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from alexein import User
 
 from alexein_bench.core import Json, Question, Unit
 from alexein_bench.memory import leftovers, user_id
@@ -444,6 +445,31 @@ def test_search_is_asked_as_of_the_questions_day(tmp_path: Path) -> None:
     assert fake.befores == {"last week?": "2024-01-02", "undated?": None}
     traces = [json.loads(x) for x in (tmp_path / "traces.jsonl").read_text().splitlines()]
     assert {t["id"]: t.get("as_of") for t in traces} == {"q1": "2024-01-02", "q2": None}
+
+
+def two_questions() -> Unit:
+    return Unit("u", [item(1, "2024-01-01")], [q(1, "2024-01-02"), q(2, None)])
+
+
+def test_every_search_asks_for_each_memory_checked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[object] = []
+    search = User.search
+
+    def spy(user: User, query: str, **narrowed: Any) -> Any:
+        asked.append(narrowed.get("fast", "unset"))
+        return search(user, query, **narrowed)
+
+    monkeypatch.setattr(User, "search", spy)
+    run(tmp_path, FakeAlexein(), [two_questions()])
+    assert asked == [False, False]
+
+
+def test_every_search_sends_fast_false(tmp_path: Path) -> None:
+    fake = FakeAlexein()
+    run(tmp_path, fake, [two_questions()])
+    assert fake.fasts == {"what 1?": False, "what 2?": False}
 
 
 def test_a_unit_with_a_failed_question_is_kept_for_resume(tmp_path: Path) -> None:
