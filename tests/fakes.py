@@ -14,6 +14,16 @@ from alexein import Memory
 from alexein_bench.models import Bill
 
 
+def checked(asked: dict[str, Any]) -> bool | None:
+    """Whether a search asked for the check, as the API reads it: `check`, or its old name
+    `fast` (the opposite) when only that was sent. None when neither was."""
+    if "check" in asked:
+        return bool(asked["check"])
+    if "fast" in asked:
+        return not asked["fast"]
+    return None
+
+
 class FakeAlexein:
     """Holds each app user's items; a search returns every item it holds, oldest first, so a
     test can see exactly what a question was allowed to see. `slow` items are reported queued
@@ -25,8 +35,8 @@ class FakeAlexein:
         self.searches: list[tuple[str, str, list[str]]] = []
         # Each search's `before`, by its query: the day memory was asked as of.
         self.befores: dict[str, str | None] = {}
-        # Each search's `fast`, by its query: None when the request left it out.
-        self.fasts: dict[str, bool | None] = {}
+        # Whether each search asked for each memory checked, by its query: None when it left it out.
+        self.checks: dict[str, bool | None] = {}
         self.slow = slow
         # Whether it has `/v2/memory/settle`; once told, a user's items are processed at once.
         self.settles = settles
@@ -64,7 +74,7 @@ class FakeAlexein:
             held = sorted(self.items[user], key=lambda i: i["at"])
             self.searches.append((user, body["query"], [i["id"] for i in held]))
             self.befores[body["query"]] = body.get("before")
-            self.fasts[body["query"]] = body.get("fast")
+            self.checks[body["query"]] = checked(body)
             memories = [
                 {"type": "excerpt", "ref": f"r{n}", "text": i["text"], "date": i["at"]}
                 for n, i in enumerate(held)
