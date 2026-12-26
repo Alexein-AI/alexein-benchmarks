@@ -182,9 +182,11 @@ class Account:
         self, query: str, max_chars: int, before: str | None = None
     ) -> tuple[str, dict[str, Any]]:
         """The context a model reads, as the client renders it, and the raw answer. `before`
-        is the day the question is asked: memory reads its time words from that day."""
+        is the day the question is asked: memory reads its time words from that day.
+        `fast=False` checks each memory against the question, and is sent rather than left to
+        the API's default, so every run searches the same way (README, Results)."""
         self.searches += 1
-        found = patient(partial(self.user.search, query, before=before))
+        found = patient(partial(self.user.search, query, before=before, fast=False))
         return found.context(max_chars=max_chars), found.raw
 
     def delete(self) -> None:
