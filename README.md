@@ -76,8 +76,8 @@ their models, as RHELM does, so every run is one draw. And Alexein keeps improvi
 today reads the memory of today.
 
 Every result in the table but BEAM's was made with each memory checked against the question
-before the answering model read it: what search does with `fast: false`, its default when these
-runs were made. The harness sends `fast: false` on every search, so a run today reproduces that
+before the answering model read it: what search does with `check: true`, its default when these
+runs were made. The harness asks for `check: true` on every search, so a run today reproduces that
 setup. BEAM's two rows were run in Mem0's published harness.
 
 ## Benchmark by benchmark
@@ -259,7 +259,7 @@ Each benchmark is run the way an app would use Alexein, through the public
    processed, and nothing from on or after its date is in memory yet. A question about last
    Tuesday sees only what was said before it was asked.
 3. **One search per question.** The question goes to `search` as it is written, with
-   `fast: false`, so each memory is checked against the question. The memories
+   `check: true`, so each memory is checked against the question. The memories
    that come back, rendered by the client's `context()`, are what the answering model reads,
    in the benchmark's own answer prompt.
 4. **The benchmark's own scoring**: its judge prompt and model, or its exact-match metric,

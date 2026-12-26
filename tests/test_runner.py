@@ -11,7 +11,7 @@ from alexein_bench.core import Json, Question, Unit
 from alexein_bench.memory import leftovers, user_id
 from alexein_bench.models import Models
 from alexein_bench.runner import Runner, Settings, plan_resume, steps, summarize, trimmed
-from tests.fakes import FakeAlexein, FakeModels
+from tests.fakes import FakeAlexein, FakeModels, checked
 
 
 def item(n: int, at: str) -> Json:
@@ -458,18 +458,18 @@ def test_every_search_asks_for_each_memory_checked(
     search = User.search
 
     def spy(user: User, query: str, **narrowed: Any) -> Any:
-        asked.append(narrowed.get("fast", "unset"))
+        asked.append(checked(narrowed))
         return search(user, query, **narrowed)
 
     monkeypatch.setattr(User, "search", spy)
     run(tmp_path, FakeAlexein(), [two_questions()])
-    assert asked == [False, False]
+    assert asked == [True, True]
 
 
-def test_every_search_sends_fast_false(tmp_path: Path) -> None:
+def test_every_search_sends_check_true(tmp_path: Path) -> None:
     fake = FakeAlexein()
     run(tmp_path, fake, [two_questions()])
-    assert fake.fasts == {"what 1?": False, "what 2?": False}
+    assert fake.checks == {"what 1?": True, "what 2?": True}
 
 
 def test_a_unit_with_a_failed_question_is_kept_for_resume(tmp_path: Path) -> None:
