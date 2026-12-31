@@ -55,7 +55,6 @@ class Settings:
     keep: bool = False
     resume: bool = False
     report_every: int = 10
-    # Seconds between status lines: a run is never quiet for longer, whatever it is doing.
     heartbeat: float = 30.0
 
 
@@ -125,7 +124,6 @@ def _read(path: Path) -> list[Json]:
         return []
     rows = []
     for line in path.read_text().splitlines():
-        # A line cut short by a crash mid-write is the one question to ask again.
         with contextlib.suppress(json.JSONDecodeError):
             rows.append(json.loads(line))
     return rows
@@ -146,7 +144,6 @@ class Runner:
         self._since_report = 0
         self._progress: Callable[[str], None] = lambda _line: None
         self._stop = threading.Event()
-        # What each unit is doing now, and since when: the status line reads it.
         self._state: dict[str, tuple[str, float]] = {}
         self._finished = 0
         self._failed = 0
@@ -157,8 +154,6 @@ class Runner:
     def rows(self) -> list[Json]:
         with self._lock:
             return list(self._rows.values())
-
-    # --- writing as it goes
 
     def _append(self, path: Path, record: Json) -> None:
         with path.open("a") as out:
@@ -210,10 +205,6 @@ class Runner:
         self._progress(line)
         return summary
 
-    # --- the run
-
-    # --- the status line
-
     def _set(self, unit: str, phase: str | None) -> None:
         with self._lock:
             if phase is None:
@@ -247,8 +238,6 @@ class Runner:
         while not self._stop.wait(self.s.heartbeat):
             self._progress(self.status())
 
-    # --- the run
-
     def run(self, units: list[Unit], progress: Callable[[str], None]) -> dict[str, Any]:
         self._progress = progress
         todo = [u for u in units if any(q.id not in self.done for q in u.questions)]
@@ -268,8 +257,6 @@ class Runner:
                 except StoppedError:
                     pass
                 except ModelKeyError as error:
-                    # The key is dead for every unit: stop the run, keep every app user, and
-                    # write nothing for the question that met it, so --resume asks it as it was.
                     self._stop.set()
                     with self._lock:
                         self._failed += 1
@@ -277,7 +264,7 @@ class Runner:
                         f"{unit.id}: the model key was refused ({str(error)[:200]}). Stopping the "
                         "run; replace the key and carry on with --resume."
                     )
-                except Exception as error:  # one unit failing leaves the others running
+                except Exception as error:
                     with self._lock:
                         self._failed += 1
                     progress(
@@ -287,14 +274,13 @@ class Runner:
                         if q.id not in self.done and q.id not in self._rows:
                             self._write({"id": q.id, "unit": unit.id, "error": short(error)})
         except BaseException:
-            # Ctrl-C: the questions being asked finish and are written; nothing new starts.
             self._stop.set()
             progress("stopping: finishing the questions in flight")
             pool.shutdown(wait=True, cancel_futures=True)
             self.report()
             raise
         pool.shutdown(wait=True)
-        self._stop.set()  # ends the status line
+        self._stop.set()
         return self.report()
 
     def _start(self, account: Account, plan: list[Step]) -> tuple[int, set[str]]:
@@ -305,9 +291,6 @@ class Runner:
         held = account.held(ids)
         first = plan_resume(plan, held, self.done)
         if first is None:
-            # Built again from nothing, but not a day at a time: every step whose questions are
-            # all answered is added at once, as a first run adds what comes before its first
-            # question. Nothing after the first question still to ask is added before it is.
             account.delete()
             return plan_resume(plan, set(), self.done) or 0, set()
         return first, held
@@ -323,12 +306,8 @@ class Runner:
             first, held = self._start(account, plan)
             if held:
                 progress(f"{unit.id}: resuming, {len(held)} items already in memory")
-            # Everything before the first step to ask is added at once: none of its
-            # questions is left to ask in between.
             before = [i for items, _ in plan[:first] for i in items]
             pending = [(before + plan[first][0], plan[first][1])] if first < len(plan) else []
-            # Nothing after the last question still to ask is added: a resume that re-asks a
-            # few questions stops there, not at the end of the unit's timeline.
             last = max(
                 (k for k, (_, qs) in enumerate(plan) if any(q.id not in self.done for q in qs)),
                 default=first,
@@ -358,8 +337,6 @@ class Runner:
         with self._lock:
             failed = sum(1 for q in unit.questions if "error" in self._rows.get(q.id, {}))
             self._finished += 1
-        # Only a unit whose every question was answered is erased: a stopped one, or one with
-        # a question that failed, keeps its memory, so --resume asks again without rebuilding.
         if not self.s.keep and not failed:
             account.delete()
         progress(
@@ -410,8 +387,6 @@ class Runner:
                 trace |= {"search": raw, "context": context}
                 row |= self.s.bench.ask(self.models, question, context)
             except ModelKeyError:
-                # Not this question's failure: every question after it would fail the same way,
-                # and one written as failed must later be asked of memory as it is now.
                 raise
             except Exception as error:
                 row["error"] = short(error)
@@ -432,7 +407,6 @@ class Runner:
 def summarize(bench: Bench, variant: str, rows: list[Json]) -> dict[str, Any]:
     ok = [r for r in rows if "error" not in r]
     scores: dict[str, str] = {}
-    # A benchmark that leaves failures out has nothing to score while every row failed.
     with contextlib.suppress(ZeroDivisionError):
         scores = bench.summary(rows, variant) if rows else {}
     return {

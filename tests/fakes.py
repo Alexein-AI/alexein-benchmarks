@@ -33,12 +33,9 @@ class FakeAlexein:
         self.items: dict[str, list[dict[str, Any]]] = defaultdict(list)
         self.deleted: list[str] = []
         self.searches: list[tuple[str, str, list[str]]] = []
-        # Each search's `before`, by its query: the day memory was asked as of.
         self.befores: dict[str, str | None] = {}
-        # Whether each search asked for each memory checked, by its query: None when it left it out.
         self.checks: dict[str, bool | None] = {}
         self.slow = slow
-        # Whether it has `/v2/memory/settle`; once told, a user's items are processed at once.
         self.settles = settles
         self.settled: list[tuple[str, list[str]]] = []
         self._asked: dict[str, int] = defaultdict(int)
@@ -66,7 +63,6 @@ class FakeAlexein:
                     continue
                 self._asked[i] += 1
                 done = self._asked[i] > self.slow
-                # Searchable at the first look after its add; processed `slow` looks on.
                 said = "processed" if done else "stored" if self._asked[i] > 1 else "queued"
                 out.append({"id": i, "status": said, "reason": None})
             return httpx.Response(200, json={"items": out})

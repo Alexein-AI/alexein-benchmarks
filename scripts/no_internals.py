@@ -17,13 +17,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# The benchmarks' own prompts, copied verbatim.
 PROMPTS = re.compile(r"^src/alexein_bench/benches/\w+_prompts\.py$")
 SELF = "scripts/no_internals.py"
 
-# (pattern, may a benchmark's prompt say it)
 TERMS: list[tuple[str, bool]] = [
-    # The parts of memory and how it is laid out.
     (r"\bpassages?\b", True),
     (r"\bassertions?\b", True),
     (r"\blineage\b", False),
@@ -44,12 +41,10 @@ TERMS: list[tuple[str, bool]] = [
     (r"\bsecond guard\b", False),
     (r"[\"'`/](?:ledger|inbox|queue|thread|threads_emptied|records|window)[\"'`]", False),
     (r"\b(?:passages|records|raw|threads|inbox|assertions|ledger)/", False),
-    # The engine's own ids and addresses.
     (r"\bth_[0-9a-f]{6,}", False),
     (r"\bev_[0-9a-f]{6,}", False),
     (r"\bp_\d{4}\b", False),
     (r"#r[0-9a-f]{8,}", False),
-    # How an answer is found and ranked.
     (r"\brerank\w*", False),
     (r"\bembeddings?\b", True),
     (r"\bvectors?\b", True),
@@ -58,8 +53,6 @@ TERMS: list[tuple[str, bool]] = [
     (r"\brelevance check\b", False),
     (r"\bextraction\b", True),
     (r"\bknowledge graph\b", True),
-    # What memory runs on. A model that answers or grades is the benchmark's, and OpenRouter is
-    # where the person running it may send those calls; neither is listed.
     (r"\bdeepseek\b", False),
     (r"\bnemotron\b", False),
     (r"\bcohere\b", False),
@@ -67,7 +60,6 @@ TERMS: list[tuple[str, bool]] = [
     (r"\bfp8\b|\bfp4\b|\bdeepinfra\b", False),
     (r"\b(?:sqlite|redis|litestream|postgres|fastapi|pydantic|minio)\b", False),
     (r"\btwin[-_]memory\b|\btwin_\w+", False),
-    # Routes and names the public API no longer has.
     (r"/v1/(?:memory|retrieval)\b", False),
     (r"/memory/(?:overview|read|ls|lineage|recall|lessons|identify|next|unfiled)\b", False),
     (r"\bmemory_(?:overview|read|ls|recall|lessons|next)\b", False),

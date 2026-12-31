@@ -81,7 +81,6 @@ def test_units(tmp_path: Path) -> None:
     assert unit.items[0]["author"] == {"id": "conv-1/Caroline", "name": "Caroline", "self": True}
     assert unit.items[1]["author"]["self"] is False
     assert unit.items[2]["session"] == "conv-1/session_2"
-    # Category 5 is left out; the rest are asked after everything.
     assert [q.category for q in unit.questions] == ["single-hop", "temporal"]
     assert all(q.cutoff is None for q in unit.questions)
     ((added, asked),) = steps(unit)
@@ -126,7 +125,6 @@ def test_locomo_ask_majority() -> None:
         in (models.calls[0]["messages"][0]["content"])
     )
     assert models.calls[1]["messages"][0]["role"] == "system"
-    # Each of the three asks is its own; the unreadable reply is asked again.
     assert len({c.get("seed") for c in models.calls[1:]}) == 4
 
 
@@ -174,13 +172,10 @@ def test_plus_units(tmp_path: Path) -> None:
     _write(tmp_path, "locomo10.json", [CONV])
     _write(tmp_path, "locomo_plus.json", PLUS)
     (unit,) = list(locomo_plus.LocomoPlus().units(tmp_path, "all"))
-    # Asked a week after the last session (20 June); the first cue two weeks before that:
-    # 13 June, between the two sessions.
     first = [i for i in unit.items if "/C0:" in i["id"]]
     assert [c["text"] for c in first] == ["I hurt my knee running.", "Oh no!"]
     assert first[0]["at"] == "2023-06-13T10:00:00Z"
     assert first[0]["author"]["name"] == "Caroline" and first[1]["author"]["name"] == "Melanie"
-    # An unreadable gap puts the second cue at the trigger's own time, after every session.
     (second,) = [i for i in unit.items if "/C1:" in i["id"]]
     assert second["at"] == "2023-06-27T10:00:00Z"
     assert len(unit.items) == 6

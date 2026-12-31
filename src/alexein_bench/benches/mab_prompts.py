@@ -16,11 +16,9 @@ RAG_QUERY = {
     "ruler_qa": "Answer the question based on the memorized documents. Only give me the answer and do not output any other words. \n\n Now Answer the Question: {question}",
     "detective_qa": "Based on the context you memorized, answer the question below. You are required to answer the question based on the strict output format.\n\n {question} \n\n",
 }
-# `generation_max_length` from each family's data config: the reader's max_tokens.
 MAX_TOKENS = {
     "factconsolidation": 10,
     "ruler_qa": 50,
     "detective_qa": 2000,
 }
-# The agent configs of the paper's main table sample at 0.7.
 TEMPERATURE = 0.7

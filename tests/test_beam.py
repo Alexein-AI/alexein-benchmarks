@@ -64,7 +64,6 @@ def test_items_dated_by_batch_anchor_and_ordered() -> None:
     ]
     assert items[0]["at"] == "2024-03-01T00:00:00"
     assert items[1]["at"] == "2024-03-01T00:01:00"
-    # A batch with no anchor is the day after the one before.
     assert items[2]["at"] == "2024-03-02T00:00:00"
     assert items[2]["role"] == "user"
     assert items[2]["session"] == "batch-2"

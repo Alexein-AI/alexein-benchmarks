@@ -18,8 +18,6 @@ OPENAI = "OPENAI_API_KEY"
 OPENROUTER = "OPENROUTER_API_KEY"
 
 
-# An Alexein API key, as every one is made: ax_ (tm_ for an older one), then 43 letters, digits,
-# - or _, at least one a capital or a digit.
 _ALEXEIN_KEY = re.compile(r"(?:ax|tm)_(?=[A-Za-z0-9_-]{0,42}[A-Z0-9])[A-Za-z0-9_-]{43}")
 _TRIES = 3
 

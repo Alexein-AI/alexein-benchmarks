@@ -46,7 +46,6 @@ _RETRIES = 5
 
 SCORED = (1, 2, 3, 4)
 CATEGORIES = {1: "multi-hop", 2: "temporal", 3: "open-domain", 4: "single-hop", 5: "adversarial"}
-# Session dates read like "1:56 pm on 8 May, 2023".
 _WHEN = re.compile(r"(\d{1,2}):(\d{2})\s*(am|pm)\s+on\s+(\d{1,2})\s+(\w+),?\s+(\d{4})", re.I)
 _MONTHS = [
     m[:3]
@@ -231,7 +230,6 @@ class Locomo:
                     {"role": "user", "content": prompt},
                 ],
                 temperature=0.0,
-                # Three asks, not one reply read three times; a retry is a fresh ask too.
                 seed=run * 100 + attempt,
             )
             try:

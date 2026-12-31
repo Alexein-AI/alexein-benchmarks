@@ -60,7 +60,6 @@ def test_with_sources_adds_emails_and_attachments(tmp_path: Path) -> None:
     assert set(docs) == {"Plans", "Again", "1_report", "2_notes"}
     assert docs["1_report"]["text"] == "Budget is 5"
     assert docs["1_report"]["at"] == "2024-02-01T13:00:00"
-    # No email numbered 2: dated by the second conversation instead.
     assert docs["2_notes"]["at"] == "2024-02-03T13:00:00"
 
 
@@ -108,5 +107,4 @@ def test_a_question_is_searched_as_of_its_own_day(tmp_path: Path) -> None:
 
 
 def test_judge_prompt_keeps_rhelm_s_trailing_space() -> None:
-    # Verbatim, at 5e170da: `evaluation/rag_benchmark.py` ends this line with a space.
     assert "contradicts the expected answer. \n" in prompts.JUDGE_PROMPT
