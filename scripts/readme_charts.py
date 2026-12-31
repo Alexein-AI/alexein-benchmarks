@@ -32,16 +32,12 @@ RESULTS: dict[tuple[str, str], Row] = {(b.bench, r.key): r for b in boards() for
 TITLES = {b.bench: b.title for b in boards()}
 
 
-# --- Colour. GitHub's two page colours, and the site's chart tones mixed against each (in OKLab,
-# as alexein.ai mixes them): other 24% ink, ghost 13% with a 30% edge, track 5%, notch 11%.
-
-
 @dataclass(frozen=True)
 class Theme:
     name: str
     page: str
-    edge: str  # the card's hairline
-    ink: str  # Alexein's bars, titles and figures
+    edge: str
+    ink: str
     text: str
     muted: str
     faint: str
@@ -50,7 +46,7 @@ class Theme:
     ghost_edge: str
     track: str
     notch: str
-    row: str  # the band behind Alexein's row
+    row: str
     tile: str
 
 
@@ -64,16 +60,15 @@ DARK = Theme(
     faint="#6e6e74", other="#4a4e55", ghost="#25292f", ghost_edge="#4f5359", track="#161a20",
     notch="#24282e", row="#151a21", tile="#151a21",
 )  # fmt: skip
-# The site's four pastels, one to a headline figure.
 PASTELS = ("#c3ceff", "#bfe7d2", "#ffd2bc", "#dccaf5")
 
 FONT = (
     "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', "
     "Helvetica, Arial, sans-serif"
 )
-W = 880  # every chart's width: about the README's column on github.com
-P = 32  # a card's inner margin
-TIMES = chr(0xD7)  # the multiplication sign, which a linter reads as a stray "x"
+W = 880
+P = 32
+TIMES = chr(0xD7)
 
 
 def holds(ok: bool, what: str) -> None:
@@ -103,9 +98,6 @@ def wrap(text: str, width: float, size: float) -> list[str]:
         else:
             lines.append(word)
     return lines
-
-
-# --- Drawing.
 
 
 def text(x: float, y: float, words: str, cls: str, anchor: str = "start") -> str:
@@ -203,7 +195,6 @@ class Header:
 
 
 def header(t: Theme, h: Header) -> tuple[list[str], float]:
-    # Checked in a wide face (Verdana's letters run about 0.62em), not the one it's set in.
     holds(len(h.title) * 21 * 0.62 <= W - 2 * P, f"the title fits: {h.title}")
     out = [text(P, P + 14, h.eyebrow, "eyebrow"), text(P, P + 44, h.title, "title")]
     y = P + 44
@@ -226,14 +217,11 @@ def notes(lines: list[str], y: float) -> tuple[list[str], float]:
     return out, y
 
 
-# --- Boards: one bar per system, highest first, Alexein's row among them.
-
-
 @dataclass(frozen=True)
 class Bar:
     name: str
     shown: str
-    kind: str  # ours, memory or none
+    kind: str
     aside: str = ""
 
 
@@ -243,8 +231,8 @@ class Panel:
     rows: list[Bar]
 
 
-LABELS = 300  # the names' column
-VALUE = 64  # room for a value past the end of the scale
+LABELS = 300
+VALUE = 64
 BX = P + LABELS
 BW = W - P - VALUE - BX
 ROW = 30
@@ -447,8 +435,6 @@ def beam(t: Theme) -> str:
     return boards_chart(t, h, panels, foot, described(panels))
 
 
-# --- Same model, better memory: GPT-4.1-mini reading the whole history, then reading Alexein.
-
 SAME = "GPT-4.1-mini"
 
 
@@ -523,9 +509,6 @@ def same_model(t: Theme) -> str:
     return svg(t, y + P - 6, body + lines, h.title, desc)
 
 
-# --- The headline figures, four tiles.
-
-
 def glance(t: Theme) -> str:
     best = pairs()[0]
     plus_best, ratio = plus_ratio()
@@ -582,9 +565,6 @@ def glance(t: Theme) -> str:
     return svg(t, 2 * th + gap, body, "Alexein's benchmarks at a glance", desc, card=False)
 
 
-# --- How a run works: a question sees only what was added before it.
-
-
 def timeline(t: Theme) -> str:
     h = Header(
         "How a run works",
@@ -605,7 +585,6 @@ def timeline(t: Theme) -> str:
     for i, day in enumerate(days):
         dx = left + (right - left) * (i + 0.5) / len(days)
         body.append(text(dx, axis + 30, day, "scale", "middle"))
-    # Items through the week, irregular as a real history is.
     spots = (0.02, 0.06, 0.09, 0.15, 0.2, 0.23, 0.31, 0.35, 0.37, 0.44, 0.5, 0.53, 0.58, 0.6,
              0.67, 0.71, 0.74, 0.81, 0.86, 0.9, 0.96)  # fmt: skip
     for s in spots:

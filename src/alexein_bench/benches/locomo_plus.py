@@ -52,9 +52,7 @@ JUDGE_MAX_TOKENS = 512
 SCORES = {"correct": 1.0, "partial": 0.5, "wrong": 0.0}
 RELATIONS = ("causal", "state", "goal", "value")
 ASKED_AFTER = dt.timedelta(days=7)
-# The full-width colon their _cue_dialogue_to_evidence writes between a speaker and a line.
 FULL_COLON = chr(0xFF1A)
-# Their parse_time_gap's words, in their order.
 _NUMBERS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 _COUNTS = {w: n for n, w in enumerate((*_NUMBERS, "eleven", "twelve"), 1)} | {"a": 1, "an": 1}
 _GAP = re.compile(rf"\b(\d+|{'|'.join(_COUNTS)})\b\s*(week|weeks|month|months|year|years)\b")
@@ -226,7 +224,6 @@ class LocomoPlus:
             temperature=READER_TEMPERATURE,
             max_tokens=READER_MAX_TOKENS,
         )
-        # Their call_llm hands an empty completion on as "(empty)", and so the judge sees it.
         predicted = reply.strip() or "(empty)"
         judged = models.chat(
             JUDGE_MODEL,

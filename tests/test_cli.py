@@ -59,7 +59,7 @@ def test_run_prints_the_published_number_beside_its_own(
     assert summary["answered"] == 2
     assert summary["scores"]["with"] == "100.0"
     assert summary["alexein"]["searches"] == 2
-    assert not wired.items  # erased
+    assert not wired.items
 
 
 def test_run_off_a_terminal_without_yes_spends_nothing(

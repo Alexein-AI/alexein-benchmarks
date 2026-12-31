@@ -25,23 +25,15 @@ class Question:
     question: str
     answer: str
     category: str
-    # ISO date or datetime. Items whose `at` is earlier are in memory when this is asked; None
-    # asks after every item. `date` is the question's own date, as its prompt states it.
     cutoff: str | None = None
     date: str | None = None
-    # The day the question is asked, `YYYY-MM-DD`, sent to search as `before`: memory reads the
-    # question's time words ("last week", "N days before") from it rather than from today.
     as_of: str | None = None
-    # Anything else the benchmark keeps. `query`, when set, is what is searched in place of
-    # the question's whole text.
     extra: Json = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
 class Unit:
     id: str
-    # Each an item for `POST /v2/memory/add`: text, kind, id, at, role, author, session, title,
-    # metadata. `at` is an ISO datetime and every item has one.
     items: list[Json]
     questions: list[Question]
 
@@ -49,13 +41,9 @@ class Unit:
 class Bench(Protocol):
     name: str
     title: str
-    # Variants of one benchmark that are scored apart: RHELM's two leaderboard tables.
     variants: tuple[str, ...]
-    # Models it needs, as OpenRouter names them (`openai/gpt-4.1-mini`).
     models: tuple[str, ...]
-    # Rough tokens per question across every model call, for the estimate shown before a run.
     tokens_per_question: int
-    # Characters of search context given to the reader.
     context_chars: int
 
     def fetch(self, cache: Path) -> Path:

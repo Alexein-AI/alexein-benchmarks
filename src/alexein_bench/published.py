@@ -48,7 +48,6 @@ def board(bench: str) -> Board:
     )
 
 
-# The order the README lists them in.
 ORDER = ("rhelm", "mab", "locomo", "locomo_plus", "longmemeval", "beam")
 
 

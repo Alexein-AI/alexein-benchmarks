@@ -281,6 +281,10 @@ from [`assets/others.json`](assets/others.json), so neither can show a number th
 hold. `make check` fails if either is out of date, or if a chart's title claims something its
 numbers no longer support.
 
+The public-text check compares every file with a list its maintainers keep outside this repository,
+named by `PUBLIC_TERMS`. Without it that one step fails, as it could not run; `make lint types test`
+needs nothing.
+
 ## Licence
 
 The code is MIT. The datasets are their authors', under their own licences. The answer and judge

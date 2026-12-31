@@ -54,9 +54,7 @@ class Subset:
     source: str
     split: str
     family: str
-    # The headline metric, as the benchmark's README maps it.
     metric: str
-    # Sentence-packed window size in tokens; None cuts one chunk per numbered fact.
     window: int | None
     sha256: str
 
@@ -87,17 +85,12 @@ SUBSETS = {
         "5ab175461954db67770d4a4cb69e569b513ebb96aceb9ee79b57f67488bcd539",
     ),
 }
-# The usual English estimate for the benchmark's tokenizer, for window budgets only.
 CHARS_PER_TOKEN = 4
 _FACT = re.compile(r"^(\d+)\. (.+)$")
 _SENTENCE = re.compile(r"(?<=[.!?”\"])\s+")
-# Its `_extract_retrieval_query`: what its retrieval searches for is the part after this.
 _ASK = "Now Answer the Question:"
 _BASE = dt.datetime(2025, 1, 1, tzinfo=dt.UTC)
 _SPACING = dt.timedelta(minutes=1)
-
-
-# --- Chunks -----------------------------------------------------------------------------------
 
 
 def facts(text: str) -> list[str]:
@@ -156,7 +149,6 @@ def unit_of(row: Json, position: int, subset: Subset) -> Unit:
                 "answers": [str(a) for a in answers],
                 "family": subset.family,
                 "metric": subset.metric,
-                # What memory is searched with; the reader still sees the whole question.
                 "query": query_of(str(q)),
             },
         )
@@ -164,8 +156,6 @@ def unit_of(row: Json, position: int, subset: Subset) -> Unit:
     ]
     return Unit(id=uid, items=items, questions=questions)
 
-
-# --- Scoring, ported line for line from `utils/eval_other_utils.py` ---------------------------
 
 _SPECIAL = frozenset({"yes", "no", "noanswer"})
 
@@ -224,9 +214,6 @@ def post_process(output: str, answers: list[str], family: str) -> dict[str, floa
         again = calculate(parsed, answers)
         metrics = {name: max(value, again[name]) for name, value in metrics.items()}
     return metrics
-
-
-# --- The benchmark ----------------------------------------------------------------------------
 
 
 def _rows(path: Path, source: str) -> Iterator[Json]:

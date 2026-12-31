@@ -49,7 +49,6 @@ MODEL = "openai/gpt-5"
 MAX_TOKENS = 4096
 ATTEMPTS = 5
 PASS = 0.5
-# Their question order: ten abilities, two questions each.
 ABILITIES = (
     "abstention",
     "contradiction_resolution",

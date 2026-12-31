@@ -24,16 +24,12 @@ import httpx
 
 OPENAI = "https://api.openai.com/v1"
 OPENROUTER = "https://openrouter.ai/api/v1"
-# Dollars per million tokens, input and output: only for the estimate before a run and the bill
-# after it, when the provider does not say what a call cost.
 PRICES: dict[str, tuple[float, float]] = {
     "openai/gpt-4.1-mini": (0.40, 1.60),
     "openai/gpt-4o-mini": (0.15, 0.60),
     "openai/gpt-4o": (2.50, 10.00),
     "openai/gpt-5": (1.25, 10.00),
 }
-# Backing off 1s, 2s, 4s ... capped at a minute: about five minutes in all, as long as an outage
-# of Alexein is waited out (`memory.patient`), so a blip does not cost a long run its questions.
 _RETRIES = 10
 _RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}
 
@@ -53,7 +49,6 @@ class ModelKeyError(ModelError):
     question can be answered until it is replaced, so a run stops rather than scoring each 0."""
 
 
-# Refusals of the key, not of one request.
 _KEY_STATUS = {401, 402, 403}
 
 
@@ -171,7 +166,6 @@ class Models:
         if temperature is not None:
             body["temperature"] = temperature
         if max_tokens is not None:
-            # Reasoning models take their limit as `max_completion_tokens` and refuse the other.
             reasoning = re.match(r"(openai/)?(gpt-5|o\d)", model)
             body["max_completion_tokens" if reasoning else "max_tokens"] = max_tokens
         if json_object:
