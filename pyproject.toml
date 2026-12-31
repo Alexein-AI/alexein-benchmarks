@@ -8,7 +8,6 @@ requires-python = ">=3.11"
 dependencies = [
     "alexein>=0.3.13,<0.4",
     "httpx>=0.27,<1",
-    # MemoryAgentBench and BEAM ship as parquet.
     "pyarrow>=15",
 ]
 
@@ -41,8 +40,6 @@ max-complexity = 12
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ARG", "PLC0415"]
-# Benchmark prompts are copied verbatim from each benchmark's own repository: rewrapping one
-# changes the string a published number was produced with.
 "src/alexein_bench/benches/*_prompts.py" = ["E501", "RUF001"]
 
 [tool.mypy]

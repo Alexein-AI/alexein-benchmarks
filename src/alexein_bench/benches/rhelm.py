@@ -38,7 +38,6 @@ REPO = "https://github.com/microsoft/RHELM"
 COMMIT = "5e170da7a2db96b4d222620a2aaaddb031cb8098"
 MODEL = "openai/gpt-4.1-mini"
 TEMPERATURE = 0.7
-# RHELM's: an accuracy that is not 0 or 1 counts as 1 from a half up.
 _PASS = 0.5
 CATEGORIES = (
     "fact",
@@ -49,7 +48,6 @@ CATEGORIES = (
     "attachment",
     "mixed",
 )
-# The ten, smallest first.
 CHARACTERS = (
     "Elena_Morales",
     "Dr._Alastair_McEwan",
@@ -172,7 +170,6 @@ def _questions(name: str, root: Path) -> list[Question]:
             question=r["question"],
             answer=str(r["answer"]),
             category=r["question_type"],
-            # Strictly before the question's day: "2024-07-24T09:00" sorts after "2024-07-24".
             cutoff=r["question_date"],
             date=r["question_date"],
             as_of=r["question_date"],
@@ -186,7 +183,6 @@ def load(name: str, root: Path, *, sources: bool) -> Unit:
     items = [i for _, day_items in conversations for i in day_items]
     if sources:
         emails, days = _emails(name, root)
-        # Theirs dates an attachment by its email's number; the n-th conversation backs that up.
         for n, (day, _) in enumerate(conversations, start=1):
             days.setdefault(n, day)
         items += emails + _attachments(name, root, days)
@@ -203,7 +199,7 @@ def judge_reply(text: str) -> Json:
         raw = got.get("accuracy_score", 0)
         accuracy = float(raw) if raw in (0, 1) else 1.0 if raw >= _PASS else 0.0
         return {"score": accuracy, "overall": got.get("overall_score", 0) / 10.0}
-    except Exception:  # theirs: any failure to read the reply is a 0
+    except Exception:
         return {"score": 0.0, "overall": 0.0, "unread": text[:500]}
 
 

@@ -20,7 +20,6 @@ def raw(qid: str = "q1", qtype: str = "temporal-reasoning") -> dict[str, object]
         "answer": "10 days",
         "answer_session_ids": ["s2"],
         "haystack_session_ids": ["s1", "s2"],
-        # The second session is dated after the question, as 76 of the dataset's are.
         "haystack_dates": ["2023/05/20 (Sat) 02:21", "2023/06/02 (Fri) 10:00"],
         "haystack_sessions": [
             [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}],

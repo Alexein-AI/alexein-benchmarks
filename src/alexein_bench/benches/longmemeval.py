@@ -55,8 +55,6 @@ TYPES = (
     "knowledge-update",
     "temporal-reasoning",
 )
-# EverMemOS's date format. A date that does not parse falls back to a fixed day plus the
-# session's position, which keeps the order right.
 _FORMAT = "%Y/%m/%d (%a) %H:%M"
 _EPOCH = dt.datetime(2023, 1, 1)
 _TURN_GAP = dt.timedelta(seconds=30)
@@ -160,7 +158,6 @@ class LongMemEval:
         return None
 
     def summary(self, rows: list[Json], variant: str) -> dict[str, str]:
-        # A row that failed scores WRONG; one the judge never read leaves the denominator.
         judged = [r for r in rows if "error" in r or "score" in r]
         if not judged:
             return {}

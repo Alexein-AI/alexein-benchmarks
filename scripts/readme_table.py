@@ -29,8 +29,6 @@ def anchor(title: str) -> str:
 
 
 def table() -> str:
-    # A benchmark and what it scores share a cell, and the commands, too wide for GitHub's
-    # column, are a link to the benchmark's own heading, where they are written out in full.
     lines = [
         "| Benchmark | Alexein | Questions | Answers / grades | Run it |",
         "|---|---:|---:|---|---|",
@@ -52,7 +50,6 @@ def main() -> int:
     head, _, rest = text.partition(START)
     _, _, tail = rest.partition(END)
     want = f"{head}{START}\n{table()}\n{END}{tail}"
-    # Each row's command links to its benchmark's heading, so the heading must be there.
     missing = [b.title for b in boards() if f"\n### {heading(b.title)}\n" not in text]
     for title in missing:
         print(f"README.md has no '### {heading(title)}' for {title}'s commands to link to")

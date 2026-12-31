@@ -78,7 +78,6 @@ def test_user_id_fits_the_api() -> None:
 
 
 def test_variants_of_one_run_never_share_a_memory() -> None:
-    # RHELM's `with` holds emails and attachments that `without` must not see.
     one = user_id("rhelm", "Elena_Morales", "20261117a1b2c3", variant="with")
     assert one != user_id("rhelm", "Elena_Morales", "20261117a1b2c3", variant="without")
 
@@ -121,7 +120,6 @@ def test_users_are_erased_and_rows_written(tmp_path: Path) -> None:
     units = [Unit(f"u{n}", [item(n, "2024-01-01")], [q(n, None)]) for n in range(3)]
     runner, _ = run(tmp_path, fake, units)
     assert not fake.items
-    # Erased once each, when done: a fresh run's users are new.
     assert len(fake.deleted) == 3
     rows = [json.loads(x) for x in (tmp_path / "results.jsonl").read_text().splitlines()]
     assert sorted(r["id"] for r in rows) == ["q0", "q1", "q2"]
@@ -195,7 +193,6 @@ def test_the_score_so_far_every_n_questions(tmp_path: Path) -> None:
     unit = Unit("u", [item(1, "2024-01-01")], [q(n, None) for n in range(7)])
     runner.run([unit], lines.append)
     running = (tmp_path / "running.txt").read_text().splitlines()
-    # After 3, after 6, and at the end.
     assert len(running) == 3
     assert "3 answered" in running[0]
     assert "7 answered" in running[-1]
@@ -206,7 +203,6 @@ def test_plan_resume_picks_up_or_rebuilds() -> None:
     plan = [([item(1, "a")], [q(1, "b")]), ([item(2, "b")], [q(2, "c")]), ([item(3, "c")], [])]
     assert plan_resume(plan, {"i1"}, {"q1"}) == 1
     assert plan_resume(plan, {"i1", "i2"}, {"q1"}) == 1
-    # Holds an item q2 must not see: build again.
     assert plan_resume(plan, {"i1", "i2", "i3"}, {"q1"}) is None
     assert plan_resume(plan, set(), set()) == 0
 
@@ -234,7 +230,7 @@ def test_resume_carries_on_in_the_same_memory(tmp_path: Path) -> None:
     with pytest.raises(KeyboardInterrupt):
         stopped.run([unit], lambda _line: None)
     name = user_id("echo", "u", "r1", variant="all")
-    assert [i["id"] for i in fake.items[name]] == ["i1", "i2"]  # kept for --resume
+    assert [i["id"] for i in fake.items[name]] == ["i1", "i2"]
 
     resumed = Settings(
         bench=EchoBench(), variant="all", run="r1", out=tmp_path, workers=1, resume=True
@@ -242,10 +238,10 @@ def test_resume_carries_on_in_the_same_memory(tmp_path: Path) -> None:
     models = FakeModels(lambda _m, _p: "ok")
     runner = Runner(resumed, fake.client(), cast(Models, models))
     runner.run([unit], lambda _line: None)
-    assert len(models.calls) == 1  # only q2
-    assert runner.added == 0  # nothing added again
+    assert len(models.calls) == 1
+    assert runner.added == 0
     assert sorted(r["id"] for r in runner.rows()) == ["q1", "q2"]
-    assert name in fake.deleted  # erased once done
+    assert name in fake.deleted
 
 
 def test_resume_rebuilds_a_memory_that_holds_too_much(tmp_path: Path) -> None:
@@ -297,7 +293,6 @@ def test_resume_adds_nothing_after_the_last_question_to_ask(tmp_path: Path) -> N
     runner = Runner(resumed, fake.client(), cast(Models, FakeModels(lambda _m, _p: "ok")))
     runner.run([unit], lambda _line: None)
     assert sorted(r["id"] for r in runner.rows() if "error" not in r) == ["q1", "q2", "q3"]
-    # Rebuilt for q1 alone: i2 and i3 come after it and nothing after it is asked again.
     assert runner.added == 1
 
 
@@ -311,15 +306,14 @@ def test_stopping_finishes_whats_in_flight_and_starts_nothing(tmp_path: Path) ->
     def stop_on_second(_m: str, _p: str) -> str:
         calls["n"] += 1
         if calls["n"] == 2:
-            runner._stop.set()  # what Ctrl-C in the main thread does
+            runner._stop.set()
         return "ok"
 
     runner = Runner(settings, fake.client(), cast(Models, FakeModels(stop_on_second)))
     runner.run(units, lambda _line: None)
-    # The question in flight on the other unit may finish; nothing new starts.
     assert calls["n"] <= 3
     assert len(runner.rows()) == calls["n"]
-    assert len(fake.items) <= 2  # started units kept for --resume, the rest never added
+    assert len(fake.items) <= 2
     assert not fake.deleted
     assert (tmp_path / "summary.json").exists()
 
@@ -393,7 +387,7 @@ def test_a_long_wait_says_how_far_it_has_got(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_a_status_line_every_few_seconds(tmp_path: Path) -> None:
-    fake = FakeAlexein(slow=40)  # each item takes a while to be processed
+    fake = FakeAlexein(slow=40)
     lines: list[str] = []
     settings = Settings(
         bench=EchoBench(), variant="all", run="r1", out=tmp_path, workers=2, heartbeat=0.02
@@ -488,7 +482,7 @@ def test_a_unit_with_a_failed_question_is_kept_for_resume(tmp_path: Path) -> Non
     first = Runner(settings, fake.client(), cast(Models, FakeModels(fails_once)))
     first.run([unit], lambda _line: None)
     name = user_id("echo", "u", "r1", variant="all")
-    assert not fake.deleted  # a question failed: its memory is kept
+    assert not fake.deleted
     assert sum("error" in r for r in first.rows()) == 1
 
     resumed = Settings(
@@ -497,10 +491,10 @@ def test_a_unit_with_a_failed_question_is_kept_for_resume(tmp_path: Path) -> Non
     models = FakeModels(lambda _m, _p: "ok")
     again = Runner(resumed, fake.client(), cast(Models, models))
     again.run([unit], lambda _line: None)
-    assert len(models.calls) == 1  # only the failed one asked again
-    assert again.added == 0  # nothing rebuilt
+    assert len(models.calls) == 1
+    assert again.added == 0
     assert not any("error" in r for r in again.rows())
-    assert name in fake.deleted  # erased once every question is answered
+    assert name in fake.deleted
 
 
 def test_a_refused_model_key_stops_the_run_and_fails_no_question(tmp_path: Path) -> None:
@@ -521,9 +515,9 @@ def test_a_refused_model_key_stops_the_run_and_fails_no_question(tmp_path: Path)
     runner = Runner(settings, fake.client(), cast(Models, FakeModels(expires)))
     runner.run(units, lambda _line: None)
     rows = runner.rows()
-    assert [r["id"] for r in rows] == ["q0"]  # nothing written as failed
+    assert [r["id"] for r in rows] == ["q0"]
     assert not any("error" in r for r in rows)
-    assert not fake.deleted  # every app user kept for --resume
+    assert not fake.deleted
 
 
 def test_a_rebuild_adds_the_answered_days_at_once(tmp_path: Path) -> None:
@@ -538,7 +532,6 @@ def test_a_rebuild_adds_the_answered_days_at_once(tmp_path: Path) -> None:
             Question("q3", "third?", "said 3", "c", cutoff=None),
         ],
     )
-    # q1 answered; q2 failed after memory had already taken in day 3, which q2 must not see.
     (tmp_path / "results.jsonl").write_text(
         json.dumps({"id": "q1", "unit": "u", "score": 1.0})
         + "\n"

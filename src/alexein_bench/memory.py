@@ -21,20 +21,15 @@ from alexein._calls import Call
 
 T = TypeVar("T")
 
-# One add carries up to 500 items and a megabyte; status asks after as many items.
 _BATCH = 500
 _BYTES = 900_000
 _POLL = 2.0
-# What a wait waits for: searchable, or with what it says learned too.
 STORED = frozenset({"stored", "processed"})
 PROCESSED = frozenset({"processed"})
-# How often a wait says how far it has got: at every look.
 _REPORT = 0.0
 _PREFIX = "bench-"
 
 
-# An outage - a 429, a 5xx, no connection - is waited out, doubling from 2s, for about five
-# minutes in all; a long run should not lose questions to a blip.
 _OUTAGE_TRIES = 8
 _OUTAGE_WAIT = 2.0
 
@@ -101,7 +96,6 @@ class Account:
         self.timeout = timeout
         self.added = 0
         self.searches = 0
-        # Whether the API takes `/v2/memory/settle`; learned at the first try.
         self.settles: bool | None = None
 
     def add(self, items: Sequence[dict[str, Any]]) -> list[str]:
@@ -118,7 +112,7 @@ class Account:
             chunk = list(ids[start : start + _BATCH])
             try:
                 status = patient(partial(self.user.status, chunk)).by_id
-            except NotFoundError:  # an app user with no memory yet holds nothing
+            except NotFoundError:
                 return set()
             out |= {i for i in chunk if status.get(i, "unknown") != "unknown"}
         return out
@@ -129,7 +123,6 @@ class Account:
         then its items are processed at memory's own pace, and waited for."""
         if self.settles is False:
             return False
-        # Through the client's own transport: the published client has no `settle()` yet.
         call = Call("POST", "/v2/memory/settle", lambda raw: raw, {})
         try:
             patient(partial(self.user._send, call))
